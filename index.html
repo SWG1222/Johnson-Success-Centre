@@ -20,7 +20,7 @@
     --disp:'Fraunces','Georgia',serif; --body:'Inter',system-ui,sans-serif;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;overflow-x:hidden}
   body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.5;-webkit-font-smoothing:antialiased}
   h1,h2,h3{font-family:var(--disp);margin:0;letter-spacing:-.01em;text-wrap:balance}
   img{max-width:100%}
@@ -168,14 +168,27 @@
   .fl-hurry{text-align:center;font-family:var(--disp);font-style:italic;font-weight:600;color:var(--green-2);font-size:1rem;margin:8px 0 2px}
 
   @media (max-width:620px){
-    .grid,.sign{grid-template-columns:1fr}
+    main{padding:16px 14px 48px}
+    /* every multi-column grid collapses to a single column on phones */
+    .grid,.grid.three,.sign{grid-template-columns:1fr}
     .contact-top{text-align:left}
-    .sheet-hd{flex-direction:column;text-align:center}
-    .fl-top{grid-template-columns:1fr}
-    .fl-bd{grid-template-columns:1fr}
-    .fl-rail{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:16px 24px}
+    .topbar .wrap{padding:12px 16px}
+    .tabs .wrap{padding:0 16px}
+    .brand .n{font-size:1.06rem}
+    .sheet{border-radius:12px}
+    .sheet-hd{flex-direction:column;text-align:center;padding:18px 16px;gap:10px}
+    .sheet-bd{padding:18px 16px}
+    .sec>h2{font-size:1rem}
     .subject-list{grid-template-columns:1fr}
-    .fl-photo{height:180px;min-height:0}
+    /* flyer: stack the poster and lay the photo circles out in a row */
+    .fl-top{grid-template-columns:1fr;padding:16px 16px 14px}
+    .fl-head-right{align-items:center}
+    .fl-bd{grid-template-columns:1fr;padding:16px}
+    .fl-greenstripe{display:none}       /* the curved side panel only makes sense beside the rail */
+    .fl-rail{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:18px 22px;padding:4px 0}
+    .orb{width:auto}
+    .fl-photo{height:190px;min-height:0;object-position:center 20%}
+    .actions .btn{flex:1 1 auto}
   }
 
   /* ---------- PDF EXPORT: applied only while html2pdf captures a view ----------
