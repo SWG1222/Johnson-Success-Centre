@@ -101,8 +101,8 @@
   /* ---------- flyer (green poster) ---------- */
   /* the flyer is drawn at a fixed A4-poster width and scaled to fit narrow screens,
      so on a phone it looks exactly like the printed/downloaded A4 — just smaller. */
-  .flyer-stage{width:100%;overflow:hidden}
-  .flyer{width:720px;max-width:720px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);
+  .flyer-stage{position:relative;width:100%;overflow:hidden}
+  .flyer{position:absolute;top:0;left:0;width:720px;max-width:720px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);
     border:1px solid var(--line);transform-origin:top left}
   .fl-top{position:relative;background:linear-gradient(135deg,var(--green-2),var(--green));color:#fff;padding:16px 22px 14px;
     display:grid;grid-template-columns:0.95fr 1.05fr;gap:18px;align-items:stretch}
@@ -469,7 +469,7 @@
     tabs.forEach(x => x.classList.toggle('active', x === t));
     Object.entries(views).forEach(([k, el]) => el.hidden = (k !== t.dataset.view));
     window.scrollTo(0, 0);
-    fitFlyer();
+    fitFlyerSoon();
   }));
 
   // Keep the flyer at its A4-poster proportions: it is drawn at a fixed 720px
@@ -480,25 +480,22 @@
     const fl = document.querySelector('.flyer');
     const view = document.getElementById('view-flyer');
     if (!stage || !fl || !view || view.hidden) return;
+    // measure the poster at its full 720px design size, unscaled
     fl.style.transform = 'none';
-    fl.style.marginLeft = '';
-    fl.style.marginRight = '';
+    fl.style.left = '0px';
     const stageW = stage.clientWidth;
     const natH = fl.offsetHeight;
-    const s = Math.min(1, stageW / 720);
-    if (s < 1){
-      fl.style.transform = 'scale(' + s + ')';
-      fl.style.marginLeft = Math.max(0, (stageW - 720 * s) / 2) + 'px';
-      stage.style.height = (natH * s) + 'px';
-    } else {
-      fl.style.marginLeft = 'auto';
-      fl.style.marginRight = 'auto';
-      stage.style.height = '';
-    }
+    const s = Math.min(1, stageW / 720);          // never scale up past 1
+    fl.style.transform = 'scale(' + s + ')';
+    fl.style.left = Math.max(0, (stageW - 720 * s) / 2) + 'px';  // 0 on phones, centred on desktop
+    stage.style.height = Math.ceil(natH * s) + 'px';
   }
   window.fitFlyer = fitFlyer;
+  function fitFlyerSoon(){ fitFlyer(); requestAnimationFrame(fitFlyer); setTimeout(fitFlyer, 120); }
   window.addEventListener('resize', fitFlyer);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFlyer);
+  window.addEventListener('orientationchange', fitFlyerSoon);
+  window.addEventListener('load', fitFlyerSoon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFlyerSoon);
 
   // Clear the form.
   document.getElementById('clearBtn').addEventListener('click', () => {
@@ -531,6 +528,9 @@
     el.style.maxWidth = width + 'px';
     el.style.margin = '0';
     el.style.transform = 'none';   // capture the flyer full-size, not its scaled screen view
+    el.style.position = 'static';  // and in normal flow inside the capture holder
+    el.style.left = 'auto';
+    el.style.top = 'auto';
     document.body.classList.add('exporting');
 
     try{
